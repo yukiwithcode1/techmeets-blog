@@ -56,3 +56,28 @@ Route::post('/posts/{id}/delete', function ($id) {
     $post->delete();
     return redirect('/posts');
 });
+
+Route::get('/posts/{id}/edit', function ($id) {
+    $post = \App\Models\Post::findOrFail($id);
+    return '<h1>記事を直す</h1>'
+        . '<form method="POST" action="/posts/' . $post->id . '/update">' . csrf_field()
+        . '<p>タイトル<br><input type="text" name="title" value="' . e($post->title) . '"></p>'
+        . '<p>本文<br><textarea name="content" rows="5">' . e($post->content) . '</textarea></p>'
+        . '<button type="submit">直す</button></form>'
+        . '<a href="/posts/' . $post->id . '">もどる</a>';
+});
+
+Route::post('/posts/{id}/update', function (\Illuminate\Http\Request $request, $id) {
+    $request->validate([
+        'title' => 'required|max:255',
+        'content' => 'required',
+    ], [
+        'title.required' => 'タイトルを入れてください',
+        'content.required' => '本文を入れてください',
+    ]);
+    $post = \App\Models\Post::findOrFail($id);
+    $post->title = $request->input('title');
+    $post->content = $request->input('content');
+    $post->save();
+    return redirect('/posts/' . $post->id);
+});
