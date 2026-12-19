@@ -22,3 +22,21 @@ Route::get('/posts', function () {
     }
     return $html;
 });
+
+Route::get('/posts/create', function () {
+    return view('posts.create');
+});
+
+Route::post('/posts', function (\Illuminate\Http\Request $request) {
+       $request->validate([
+        'title' => 'required|max:255',
+        'content' => 'required',
+    ], [
+        'title.required' => 'タイトルを入れてください',
+        'content.required' => '本文を入れてください',
+    ]);
+    $post->title = $request->input('title');
+    $post->content = $request->input('content');
+    $post->save();
+    return redirect('/posts');
+});
