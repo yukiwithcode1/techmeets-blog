@@ -17,7 +17,7 @@ Route::get('/count', function () {
 
 Route::get('/posts', function () {
     $posts = \App\Models\Post::all();
-    $html = '<h1>ゆうきのブログ</h1>';
+    $html = '<h1>ゆうきのブログ</h1><p><a href="/posts/create">記事を書く</a></p>';
     foreach ($posts as $post) {
         $html .= '<h2><a href="/posts/' . $post->id . '">' . e($post->title) . '</a></h2><p>' . e($post->content) . '</p>';
     }
@@ -46,6 +46,7 @@ Route::post('/posts', function (\Illuminate\Http\Request $request) {
 Route::get('/posts/{id}', function ($id) {
     $post = \App\Models\Post::findOrFail($id);
     return '<h1>' . e($post->title) . '</h1><p>' . e($post->content) . '</p>'
+        . '<p><a href="/posts/' . $post->id . '/edit">編集する</a></p>'
         . '<form method="POST" action="/posts/' . $post->id . '/delete">' . csrf_field()
         . '<button type="submit">削除する</button></form>'
         . '<a href="/posts">一覧にもどる</a>';
