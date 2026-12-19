@@ -45,5 +45,14 @@ Route::post('/posts', function (\Illuminate\Http\Request $request) {
 
 Route::get('/posts/{id}', function ($id) {
     $post = \App\Models\Post::findOrFail($id);
-    return '<h1>' . e($post->title) . '</h1><p>' . e($post->content) . '</p><a href="/posts">一覧にもどる</a>';
+    return '<h1>' . e($post->title) . '</h1><p>' . e($post->content) . '</p>'
+        . '<form method="POST" action="/posts/' . $post->id . '/delete">' . csrf_field()
+        . '<button type="submit">削除する</button></form>'
+        . '<a href="/posts">一覧にもどる</a>';
+});
+
+Route::post('/posts/{id}/delete', function ($id) {
+    $post = \App\Models\Post::findOrFail($id);
+    $post->delete();
+    return redirect('/posts');
 });
