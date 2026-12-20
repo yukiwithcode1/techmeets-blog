@@ -17,11 +17,7 @@ Route::get('/count', function () {
 
 Route::get('/posts', function () {
     $posts = \App\Models\Post::all();
-    $html = '<h1>ゆうきのブログ</h1><p><a href="/posts/create">記事を書く</a></p>';
-    foreach ($posts as $post) {
-        $html .= '<h2><a href="/posts/' . $post->id . '">' . e($post->title) . '</a></h2><p>' . e($post->content) . '</p>';
-    }
-    return $html;
+    return view('posts.index', ['posts' => $posts]);
 });
 
 Route::get('/posts/create', function () {
