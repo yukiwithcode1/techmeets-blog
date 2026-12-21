@@ -144,3 +144,10 @@ Route::post('/products/{id}/update', function (\Illuminate\Http\Request $request
     $product->save();
     return redirect('/products/' . $product->id);
 });
+
+// ===== イベント予約 =====
+
+Route::get('/events', function () {
+    $events = \App\Models\Event::all();
+    return view('events.index', ['events' => $events]);
+});
