@@ -120,3 +120,26 @@ Docker Compose で Laravel の開発環境を作るプロジェクトです。
 
 #### 予約一覧
 ![予約一覧](docs/images/reservations.png)
+
+### 追加対応(要件チェック後)
+
+| 追加したこと | 内容 |
+|---|---|
+| 記事のカテゴリー | posts テーブルに category 列を追加(文字列・初期値「未分類」)。作成・編集フォームで入力し、一覧と詳細に表示 |
+| ページネーション | 記事一覧を2件ずつ表示し、下にページ切り替えボタンを表示 |
+| コントローラー | 処理を routes/web.php からコントローラーに移動。web.php には URL と担当コントローラーだけを書く形にした |
+
+#### コントローラーの分担
+
+| コントローラー | 担当 | メソッド |
+|---|---|---|
+| PostController | ブログ記事 | index / create / store / show / edit / update / destroy |
+| ProductController | 商品管理 | index / create / store / show / edit / update / destroy |
+| EventController | イベント | index / show / reserve |
+| ReservationController | 予約 | index / cancel |
+
+#### posts テーブルに追加した列
+
+| カラム | 型 | 説明 |
+|---|---|---|
+| category | string | カテゴリー(初期値「未分類」) |
