@@ -16,7 +16,7 @@ Route::get('/count', function () {
 });
 
 Route::get('/posts', function () {
-    $posts = \App\Models\Post::all();
+    $posts = \App\Models\Post::paginate(2);
     return view('posts.index', ['posts' => $posts]);
 });
 
