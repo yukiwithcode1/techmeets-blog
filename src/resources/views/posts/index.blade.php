@@ -1,10 +1,26 @@
 @extends('layouts.app')
 
 @section('content')
-    <h1>記事の一覧</h1>
-    <a href="/posts/create" class="btn btn-success mb-3">記事を書く</a>
-    @foreach ($posts as $post)
-        <h2><a href="/posts/{{ $post->id }}">{{ $post->title }}</a></h2>
-        <p>{{ $post->content }}</p>
-    @endforeach
+    <h1>記事一覧</h1>
+
+    <p><a href="/posts/create" class="btn btn-success">記事を書く</a></p>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>タイトル</th>
+                <th>カテゴリー</th>
+                <th>投稿日</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach ($posts as $post)
+                <tr>
+                    <td><a href="/posts/{{ $post->id }}">{{ $post->title }}</a></td>
+                    <td><span class="badge bg-secondary">{{ $post->category }}</span></td>
+                    <td>{{ $post->created_at }}</td>
+                </tr>
+            @endforeach
+        </tbody>
+    </table>
 @endsection

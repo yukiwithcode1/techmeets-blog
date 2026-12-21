@@ -27,13 +27,16 @@ Route::get('/posts/create', function () {
 Route::post('/posts', function (\Illuminate\Http\Request $request) {
     $request->validate([
         'title' => 'required|max:255',
+        'category' => 'required|max:50',
         'content' => 'required',
     ], [
         'title.required' => 'タイトルを入れてください',
+        'category.required' => 'カテゴリーを入れてください',
         'content.required' => '本文を入れてください',
     ]);
     $post = new \App\Models\Post();
     $post->title = $request->input('title');
+    $post->category = $request->input('category');
     $post->content = $request->input('content');
     $post->save();
     return redirect('/posts');
@@ -58,13 +61,16 @@ Route::get('/posts/{id}/edit', function ($id) {
 Route::post('/posts/{id}/update', function (\Illuminate\Http\Request $request, $id) {
     $request->validate([
         'title' => 'required|max:255',
+        'category' => 'required|max:50',
         'content' => 'required',
     ], [
         'title.required' => 'タイトルを入れてください',
+        'category.required' => 'カテゴリーを入れてください',
         'content.required' => '本文を入れてください',
     ]);
     $post = \App\Models\Post::findOrFail($id);
     $post->title = $request->input('title');
+    $post->category = $request->input('category');
     $post->content = $request->input('content');
     $post->save();
     return redirect('/posts/' . $post->id);

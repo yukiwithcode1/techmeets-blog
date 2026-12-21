@@ -18,6 +18,10 @@
             <input type="text" name="title" class="form-control">
         </div>
         <div class="mb-3">
+            <label class="form-label">カテゴリー</label>
+            <input type="text" name="category" class="form-control" placeholder="例:日記">
+        </div>
+        <div class="mb-3">
             <label class="form-label">本文</label>
             <textarea name="content" rows="5" class="form-control"></textarea>
         </div>

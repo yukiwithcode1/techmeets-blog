@@ -18,6 +18,10 @@
             <input type="text" name="title" class="form-control" value="{{ $post->title }}">
         </div>
         <div class="mb-3">
+            <label class="form-label">カテゴリー</label>
+            <input type="text" name="category" class="form-control" value="{{ $post->category }}">
+        </div>
+        <div class="mb-3">
             <label class="form-label">本文</label>
             <textarea name="content" rows="5" class="form-control">{{ $post->content }}</textarea>
         </div>
