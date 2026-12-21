@@ -76,3 +76,31 @@ Route::get('/products', function () {
     $products = \App\Models\Product::all();
     return view('products.index', ['products' => $products]);
 });
+
+Route::get('/products/create', function () {
+    return view('products.create');
+});
+
+Route::post('/products', function (\Illuminate\Http\Request $request) {
+    $request->validate([
+        'name' => 'required|max:255',
+        'price' => 'required',
+        'description' => 'required',
+        'stock' => 'required',
+        'category' => 'required|max:255',
+    ], [
+        'name.required' => '商品名を入れてください',
+        'price.required' => '値段を入れてください',
+        'description.required' => '説明を入れてください',
+        'stock.required' => '在庫数を入れてください',
+        'category.required' => 'カテゴリを入れてください',
+    ]);
+    $product = new \App\Models\Product();
+    $product->name = $request->input('name');
+    $product->price = $request->input('price');
+    $product->description = $request->input('description');
+    $product->stock = $request->input('stock');
+    $product->category = $request->input('category');
+    $product->save();
+    return redirect('/products');
+});
