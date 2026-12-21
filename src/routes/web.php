@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PostController;
+use App\Http\Controllers\ProductController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -26,80 +27,15 @@ Route::get('/posts/{id}/edit', [PostController::class, 'edit']);
 Route::post('/posts/{id}/update', [PostController::class, 'update']);
 Route::post('/posts/{id}/delete', [PostController::class, 'destroy']);
 
-// ===== 商品管理 =====
+// ===== 商品管理(商品係へ) =====
 
-Route::get('/products', function () {
-    $products = \App\Models\Product::all();
-    return view('products.index', ['products' => $products]);
-});
-
-Route::get('/products/create', function () {
-    return view('products.create');
-});
-
-Route::post('/products', function (\Illuminate\Http\Request $request) {
-    $request->validate([
-        'name' => 'required|max:255',
-        'price' => 'required',
-        'description' => 'required',
-        'stock' => 'required',
-        'category' => 'required|max:255',
-    ], [
-        'name.required' => '商品名を入れてください',
-        'price.required' => '値段を入れてください',
-        'description.required' => '説明を入れてください',
-        'stock.required' => '在庫数を入れてください',
-        'category.required' => 'カテゴリを入れてください',
-    ]);
-    $product = new \App\Models\Product();
-    $product->name = $request->input('name');
-    $product->price = $request->input('price');
-    $product->description = $request->input('description');
-    $product->stock = $request->input('stock');
-    $product->category = $request->input('category');
-    $product->save();
-    return redirect('/products');
-});
-
-Route::get('/products/{id}', function ($id) {
-    $product = \App\Models\Product::findOrFail($id);
-    return view('products.show', ['product' => $product]);
-});
-
-Route::post('/products/{id}/delete', function ($id) {
-    $product = \App\Models\Product::findOrFail($id);
-    $product->delete();
-    return redirect('/products');
-});
-
-Route::get('/products/{id}/edit', function ($id) {
-    $product = \App\Models\Product::findOrFail($id);
-    return view('products.edit', ['product' => $product]);
-});
-
-Route::post('/products/{id}/update', function (\Illuminate\Http\Request $request, $id) {
-    $request->validate([
-        'name' => 'required|max:255',
-        'price' => 'required',
-        'description' => 'required',
-        'stock' => 'required',
-        'category' => 'required|max:255',
-    ], [
-        'name.required' => '商品名を入れてください',
-        'price.required' => '値段を入れてください',
-        'description.required' => '説明を入れてください',
-        'stock.required' => '在庫数を入れてください',
-        'category.required' => 'カテゴリを入れてください',
-    ]);
-    $product = \App\Models\Product::findOrFail($id);
-    $product->name = $request->input('name');
-    $product->price = $request->input('price');
-    $product->description = $request->input('description');
-    $product->stock = $request->input('stock');
-    $product->category = $request->input('category');
-    $product->save();
-    return redirect('/products/' . $product->id);
-});
+Route::get('/products', [ProductController::class, 'index']);
+Route::get('/products/create', [ProductController::class, 'create']);
+Route::post('/products', [ProductController::class, 'store']);
+Route::get('/products/{id}', [ProductController::class, 'show']);
+Route::get('/products/{id}/edit', [ProductController::class, 'edit']);
+Route::post('/products/{id}/update', [ProductController::class, 'update']);
+Route::post('/products/{id}/delete', [ProductController::class, 'destroy']);
 
 // ===== イベント予約 =====
 
