@@ -20,6 +20,7 @@
             <td>{{ $product->description }}</td>
         </tr>
     </table>
+    <a href="/products/{{ $product->id }}/edit" class="btn btn-primary">編集する</a>
     <form method="POST" action="/products/{{ $product->id }}/delete" class="d-inline">
         @csrf
         <button type="submit" class="btn btn-danger">削除する</button>

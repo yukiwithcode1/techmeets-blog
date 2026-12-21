@@ -115,3 +115,32 @@ Route::post('/products/{id}/delete', function ($id) {
     $product->delete();
     return redirect('/products');
 });
+
+Route::get('/products/{id}/edit', function ($id) {
+    $product = \App\Models\Product::findOrFail($id);
+    return view('products.edit', ['product' => $product]);
+});
+
+Route::post('/products/{id}/update', function (\Illuminate\Http\Request $request, $id) {
+    $request->validate([
+        'name' => 'required|max:255',
+        'price' => 'required',
+        'description' => 'required',
+        'stock' => 'required',
+        'category' => 'required|max:255',
+    ], [
+        'name.required' => '商品名を入れてください',
+        'price.required' => '値段を入れてください',
+        'description.required' => '説明を入れてください',
+        'stock.required' => '在庫数を入れてください',
+        'category.required' => 'カテゴリを入れてください',
+    ]);
+    $product = \App\Models\Product::findOrFail($id);
+    $product->name = $request->input('name');
+    $product->price = $request->input('price');
+    $product->description = $request->input('description');
+    $product->stock = $request->input('stock');
+    $product->category = $request->input('category');
+    $product->save();
+    return redirect('/products/' . $product->id);
+});
