@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\PostController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -15,66 +16,15 @@ Route::get('/count', function () {
     return '倉庫の migrations の棚には ' . $count . ' 件入っています';
 });
 
-Route::get('/posts', function () {
-    $posts = \App\Models\Post::paginate(2);
-    return view('posts.index', ['posts' => $posts]);
-});
+// ===== ブログ(記事係へ) =====
 
-Route::get('/posts/create', function () {
-    return view('posts.create');
-});
-
-Route::post('/posts', function (\Illuminate\Http\Request $request) {
-    $request->validate([
-        'title' => 'required|max:255',
-        'category' => 'required|max:50',
-        'content' => 'required',
-    ], [
-        'title.required' => 'タイトルを入れてください',
-        'category.required' => 'カテゴリーを入れてください',
-        'content.required' => '本文を入れてください',
-    ]);
-    $post = new \App\Models\Post();
-    $post->title = $request->input('title');
-    $post->category = $request->input('category');
-    $post->content = $request->input('content');
-    $post->save();
-    return redirect('/posts');
-});
-
-Route::get('/posts/{id}', function ($id) {
-    $post = \App\Models\Post::findOrFail($id);
-    return view('posts.show', ['post' => $post]);
-});
-
-Route::post('/posts/{id}/delete', function ($id) {
-    $post = \App\Models\Post::findOrFail($id);
-    $post->delete();
-    return redirect('/posts');
-});
-
-Route::get('/posts/{id}/edit', function ($id) {
-    $post = \App\Models\Post::findOrFail($id);
-    return view('posts.edit', ['post' => $post]);
-});
-
-Route::post('/posts/{id}/update', function (\Illuminate\Http\Request $request, $id) {
-    $request->validate([
-        'title' => 'required|max:255',
-        'category' => 'required|max:50',
-        'content' => 'required',
-    ], [
-        'title.required' => 'タイトルを入れてください',
-        'category.required' => 'カテゴリーを入れてください',
-        'content.required' => '本文を入れてください',
-    ]);
-    $post = \App\Models\Post::findOrFail($id);
-    $post->title = $request->input('title');
-    $post->category = $request->input('category');
-    $post->content = $request->input('content');
-    $post->save();
-    return redirect('/posts/' . $post->id);
-});
+Route::get('/posts', [PostController::class, 'index']);
+Route::get('/posts/create', [PostController::class, 'create']);
+Route::post('/posts', [PostController::class, 'store']);
+Route::get('/posts/{id}', [PostController::class, 'show']);
+Route::get('/posts/{id}/edit', [PostController::class, 'edit']);
+Route::post('/posts/{id}/update', [PostController::class, 'update']);
+Route::post('/posts/{id}/delete', [PostController::class, 'destroy']);
 
 // ===== 商品管理 =====
 
