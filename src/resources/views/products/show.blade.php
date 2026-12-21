@@ -1,0 +1,24 @@
+@extends('layouts.app')
+
+@section('content')
+    <h1>{{ $product->name }}</h1>
+    <table class="table table-bordered bg-white">
+        <tr>
+            <th>値段</th>
+            <td>{{ $product->price }}円</td>
+        </tr>
+        <tr>
+            <th>在庫数</th>
+            <td>{{ $product->stock }}</td>
+        </tr>
+        <tr>
+            <th>カテゴリ</th>
+            <td>{{ $product->category }}</td>
+        </tr>
+        <tr>
+            <th>説明</th>
+            <td>{{ $product->description }}</td>
+        </tr>
+    </table>
+    <p class="mt-3"><a href="/products">一覧にもどる</a></p>
+@endsection

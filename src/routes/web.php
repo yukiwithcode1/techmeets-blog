@@ -104,3 +104,8 @@ Route::post('/products', function (\Illuminate\Http\Request $request) {
     $product->save();
     return redirect('/products');
 });
+
+Route::get('/products/{id}', function ($id) {
+    $product = \App\Models\Product::findOrFail($id);
+    return view('products.show', ['product' => $product]);
+});
