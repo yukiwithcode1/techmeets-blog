@@ -52,12 +52,7 @@ Route::post('/posts/{id}/delete', function ($id) {
 
 Route::get('/posts/{id}/edit', function ($id) {
     $post = \App\Models\Post::findOrFail($id);
-    return '<h1>記事を直す</h1>'
-        . '<form method="POST" action="/posts/' . $post->id . '/update">' . csrf_field()
-        . '<p>タイトル<br><input type="text" name="title" value="' . e($post->title) . '"></p>'
-        . '<p>本文<br><textarea name="content" rows="5">' . e($post->content) . '</textarea></p>'
-        . '<button type="submit">直す</button></form>'
-        . '<a href="/posts/' . $post->id . '">もどる</a>';
+    return view('posts.edit', ['post' => $post]);
 });
 
 Route::post('/posts/{id}/update', function (\Illuminate\Http\Request $request, $id) {
