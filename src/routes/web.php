@@ -69,3 +69,10 @@ Route::post('/posts/{id}/update', function (\Illuminate\Http\Request $request, $
     $post->save();
     return redirect('/posts/' . $post->id);
 });
+
+// ===== 商品管理 =====
+
+Route::get('/products', function () {
+    $products = \App\Models\Product::all();
+    return view('products.index', ['products' => $products]);
+});
