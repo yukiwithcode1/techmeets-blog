@@ -156,3 +156,33 @@ Route::get('/events/{id}', function ($id) {
     $event = \App\Models\Event::findOrFail($id);
     return view('events.show', ['event' => $event]);
 });
+
+Route::post('/events/{id}/reserve', function (\Illuminate\Http\Request $request, $id) {
+    $request->validate([
+        'name' => 'required|max:255',
+        'email' => 'required|email',
+        'people' => 'required|integer|min:1',
+        'reserved_at' => 'required',
+    ], [
+        'name.required' => '名前を入れてください',
+        'email.required' => 'メールを入れてください',
+        'email.email' => 'メールの形が正しくありません',
+        'people.required' => '人数を入れてください',
+        'people.min' => '人数は1人以上にしてください',
+        'reserved_at.required' => '日時を入れてください',
+    ]);
+    $event = \App\Models\Event::findOrFail($id);
+    $reservation = new \App\Models\Reservation();
+    $reservation->event_id = $event->id;
+    $reservation->name = $request->input('name');
+    $reservation->email = $request->input('email');
+    $reservation->people = $request->input('people');
+    $reservation->reserved_at = $request->input('reserved_at');
+    $reservation->save();
+    return redirect('/reservations');
+});
+
+Route::get('/reservations', function () {
+    $reservations = \App\Models\Reservation::all();
+    return view('reservations.index', ['reservations' => $reservations]);
+});
