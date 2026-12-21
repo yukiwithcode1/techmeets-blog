@@ -1,14 +1,27 @@
-<h1>記事を書く</h1>
-@if ($errors->any())
-    <div style="color: red;">
-        @foreach ($errors->all() as $error)
-            <p>{{ $error }}</p>
-        @endforeach
-    </div>
-@endif
-<form method="POST" action="/posts">
-    @csrf
-    <p>タイトル<br><input type="text" name="title"></p>
-    <p>本文<br><textarea name="content" rows="5"></textarea></p>
-    <button type="submit">投稿する</button>
-</form>
+@extends('layouts.app')
+
+@section('content')
+    <h1>記事を書く</h1>
+
+    @if ($errors->any())
+        <div class="alert alert-danger">
+            @foreach ($errors->all() as $error)
+                <p class="mb-0">{{ $error }}</p>
+            @endforeach
+        </div>
+    @endif
+
+    <form method="POST" action="/posts">
+        @csrf
+        <div class="mb-3">
+            <label class="form-label">タイトル</label>
+            <input type="text" name="title" class="form-control">
+        </div>
+        <div class="mb-3">
+            <label class="form-label">本文</label>
+            <textarea name="content" rows="5" class="form-control"></textarea>
+        </div>
+        <button type="submit" class="btn btn-success">投稿する</button>
+    </form>
+    <p class="mt-3"><a href="/posts">一覧にもどる</a></p>
+@endsection
