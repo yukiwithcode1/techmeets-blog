@@ -109,3 +109,9 @@ Route::get('/products/{id}', function ($id) {
     $product = \App\Models\Product::findOrFail($id);
     return view('products.show', ['product' => $product]);
 });
+
+Route::post('/products/{id}/delete', function ($id) {
+    $product = \App\Models\Product::findOrFail($id);
+    $product->delete();
+    return redirect('/products');
+});

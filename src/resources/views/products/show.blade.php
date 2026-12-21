@@ -20,5 +20,9 @@
             <td>{{ $product->description }}</td>
         </tr>
     </table>
+    <form method="POST" action="/products/{{ $product->id }}/delete" class="d-inline">
+        @csrf
+        <button type="submit" class="btn btn-danger">削除する</button>
+    </form>
     <p class="mt-3"><a href="/products">一覧にもどる</a></p>
 @endsection
