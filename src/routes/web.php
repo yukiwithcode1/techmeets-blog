@@ -186,3 +186,9 @@ Route::get('/reservations', function () {
     $reservations = \App\Models\Reservation::all();
     return view('reservations.index', ['reservations' => $reservations]);
 });
+
+Route::post('/reservations/{id}/cancel', function ($id) {
+    $reservation = \App\Models\Reservation::findOrFail($id);
+    $reservation->delete();
+    return redirect('/reservations');
+});

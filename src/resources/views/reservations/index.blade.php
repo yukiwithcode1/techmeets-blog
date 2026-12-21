@@ -9,6 +9,7 @@
             <th>メール</th>
             <th>人数</th>
             <th>日時</th>
+            <th>操作</th>
         </tr>
         @foreach ($reservations as $reservation)
             <tr>
@@ -17,6 +18,12 @@
                 <td>{{ $reservation->email }}</td>
                 <td>{{ $reservation->people }}人</td>
                 <td>{{ $reservation->reserved_at }}</td>
+                <td>
+                    <form method="POST" action="/reservations/{{ $reservation->id }}/cancel" onsubmit="return confirm('この予約をキャンセルしますか?')">
+                        @csrf
+                        <button type="submit" class="btn btn-danger btn-sm">キャンセル</button>
+                    </form>
+                </td>
             </tr>
         @endforeach
     </table>
