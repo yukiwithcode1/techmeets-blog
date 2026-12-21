@@ -151,3 +151,8 @@ Route::get('/events', function () {
     $events = \App\Models\Event::all();
     return view('events.index', ['events' => $events]);
 });
+
+Route::get('/events/{id}', function ($id) {
+    $event = \App\Models\Event::findOrFail($id);
+    return view('events.show', ['event' => $event]);
+});
