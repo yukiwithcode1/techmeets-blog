@@ -36,13 +36,19 @@ Route::get('/count', function () {
 
 // ===== ブログ(記事係へ) =====
 
+// 見るのは誰でもOK
 Route::get('/posts', [PostController::class, 'index']);
-Route::get('/posts/create', [PostController::class, 'create']);
-Route::post('/posts', [PostController::class, 'store']);
+
+// 書く・直す・消すはログインした人だけ(関所 auth)
+Route::middleware('auth')->group(function () {
+    Route::get('/posts/create', [PostController::class, 'create']);
+    Route::post('/posts', [PostController::class, 'store']);
+    Route::get('/posts/{id}/edit', [PostController::class, 'edit']);
+    Route::post('/posts/{id}/update', [PostController::class, 'update']);
+    Route::post('/posts/{id}/delete', [PostController::class, 'destroy']);
+});
+
 Route::get('/posts/{id}', [PostController::class, 'show']);
-Route::get('/posts/{id}/edit', [PostController::class, 'edit']);
-Route::post('/posts/{id}/update', [PostController::class, 'update']);
-Route::post('/posts/{id}/delete', [PostController::class, 'destroy']);
 
 // ===== 商品管理(商品係へ) =====
 
