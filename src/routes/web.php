@@ -1,7 +1,51 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\PostController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\EventController;
+use App\Http\Controllers\ReservationController;
 
 Route::get('/', function () {
     return view('welcome');
 });
+
+Route::get('/hello', function () {
+    return 'こんにちは!ゆうきです';
+});
+
+Route::get('/count', function () {
+    $count = \Illuminate\Support\Facades\DB::table('migrations')->count();
+    return '倉庫の migrations の棚には ' . $count . ' 件入っています';
+});
+
+// ===== ブログ(記事係へ) =====
+
+Route::get('/posts', [PostController::class, 'index']);
+Route::get('/posts/create', [PostController::class, 'create']);
+Route::post('/posts', [PostController::class, 'store']);
+Route::get('/posts/{id}', [PostController::class, 'show']);
+Route::get('/posts/{id}/edit', [PostController::class, 'edit']);
+Route::post('/posts/{id}/update', [PostController::class, 'update']);
+Route::post('/posts/{id}/delete', [PostController::class, 'destroy']);
+
+// ===== 商品管理(商品係へ) =====
+
+Route::get('/products', [ProductController::class, 'index']);
+Route::get('/products/create', [ProductController::class, 'create']);
+Route::post('/products', [ProductController::class, 'store']);
+Route::get('/products/{id}', [ProductController::class, 'show']);
+Route::get('/products/{id}/edit', [ProductController::class, 'edit']);
+Route::post('/products/{id}/update', [ProductController::class, 'update']);
+Route::post('/products/{id}/delete', [ProductController::class, 'destroy']);
+
+// ===== イベント(イベント係へ) =====
+
+Route::get('/events', [EventController::class, 'index']);
+Route::get('/events/{id}', [EventController::class, 'show']);
+Route::post('/events/{id}/reserve', [EventController::class, 'reserve']);
+
+// ===== 予約(予約係へ) =====
+
+Route::get('/reservations', [ReservationController::class, 'index']);
+Route::post('/reservations/{id}/cancel', [ReservationController::class, 'cancel']);
