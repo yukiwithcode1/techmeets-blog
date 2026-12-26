@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Post;
+use App\Models\Comment;
 use Illuminate\Http\Request;
 
 class PostController extends Controller
@@ -33,6 +34,7 @@ class PostController extends Controller
         $post->title = $request->input('title');
         $post->category = $request->input('category');
         $post->content = $request->input('content');
+        $post->user_id = auth()->id();
         $post->save();
         return redirect('/posts');
     }
@@ -40,17 +42,25 @@ class PostController extends Controller
     public function show($id)
     {
         $post = Post::findOrFail($id);
-        return view('posts.show', ['post' => $post]);
+        $comments = Comment::where('post_id', $post->id)->latest()->get();
+        return view('posts.show', ['post' => $post, 'comments' => $comments]);
     }
 
     public function edit($id)
     {
         $post = Post::findOrFail($id);
+        if ($post->user_id !== auth()->id()) {
+            abort(403, 'この操作は許可されていません');
+        }
         return view('posts.edit', ['post' => $post]);
     }
 
     public function update(Request $request, $id)
     {
+        $post = Post::findOrFail($id);
+        if ($post->user_id !== auth()->id()) {
+            abort(403, 'この操作は許可されていません');
+        }
         $request->validate([
             'title' => 'required|max:255',
             'category' => 'required|max:50',
@@ -60,7 +70,6 @@ class PostController extends Controller
             'category.required' => 'カテゴリーを入れてください',
             'content.required' => '本文を入れてください',
         ]);
-        $post = Post::findOrFail($id);
         $post->title = $request->input('title');
         $post->category = $request->input('category');
         $post->content = $request->input('content');
@@ -71,6 +80,9 @@ class PostController extends Controller
     public function destroy($id)
     {
         $post = Post::findOrFail($id);
+        if ($post->user_id !== auth()->id()) {
+            abort(403, 'この操作は許可されていません');
+        }
         $post->delete();
         return redirect('/posts');
     }
