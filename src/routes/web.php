@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PostController;
+use App\Http\Controllers\CommentController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\ReservationController;
@@ -9,6 +11,20 @@ use App\Http\Controllers\ReservationController;
 Route::get('/', function () {
     return view('welcome');
 });
+
+Route::get('/dashboard', function () {
+    return view('dashboard');
+})->middleware(['auth', 'verified'])->name('dashboard');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+require __DIR__.'/auth.php';
+
+// ===== ここから Week 7 で作った行き先 =====
 
 Route::get('/hello', function () {
     return 'こんにちは!ゆうきです';
@@ -21,13 +37,23 @@ Route::get('/count', function () {
 
 // ===== ブログ(記事係へ) =====
 
+// 見るのは誰でもOK
 Route::get('/posts', [PostController::class, 'index']);
-Route::get('/posts/create', [PostController::class, 'create']);
-Route::post('/posts', [PostController::class, 'store']);
+
+// 書く・直す・消すはログインした人だけ(関所 auth)
+Route::middleware('auth')->group(function () {
+    Route::get('/posts/create', [PostController::class, 'create']);
+    Route::post('/posts', [PostController::class, 'store']);
+    Route::get('/posts/{id}/edit', [PostController::class, 'edit']);
+    Route::post('/posts/{id}/update', [PostController::class, 'update']);
+    Route::post('/posts/{id}/delete', [PostController::class, 'destroy']);
+
+    // コメントを書く・消す(コメント係へ)
+    Route::post('/posts/{id}/comments', [CommentController::class, 'store']);
+    Route::post('/comments/{id}/delete', [CommentController::class, 'destroy']);
+});
+
 Route::get('/posts/{id}', [PostController::class, 'show']);
-Route::get('/posts/{id}/edit', [PostController::class, 'edit']);
-Route::post('/posts/{id}/update', [PostController::class, 'update']);
-Route::post('/posts/{id}/delete', [PostController::class, 'destroy']);
 
 // ===== 商品管理(商品係へ) =====
 
