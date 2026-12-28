@@ -2,15 +2,22 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Post;
-use App\Models\Comment;
+use App\Repositories\PostRepository;
+use App\Services\PostService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class PostController extends Controller
 {
+    // 倉庫番と段取り係をください(DI)
+    public function __construct(
+        private PostRepository $postRepository,
+        private PostService $postService
+    ) {}
+
     public function index()
     {
-        $posts = Post::paginate(2);
+        $posts = $this->postRepository->getAll();
         return view('posts.index', ['posts' => $posts]);
     }
 
@@ -21,47 +28,47 @@ class PostController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
-            'title' => 'required|max:255',
-            'category' => 'required|max:50',
-            'content' => 'required',
-        ], [
-            'title.required' => 'タイトルを入れてください',
-            'category.required' => 'カテゴリーを入れてください',
-            'content.required' => '本文を入れてください',
-        ]);
-        $post = new Post();
-        $post->title = $request->input('title');
-        $post->category = $request->input('category');
-        $post->content = $request->input('content');
-        $post->user_id = auth()->id();
-        $post->save();
+        $validated = $this->validatePost($request);
+        $validated['user_id'] = auth()->id();
+        $this->postService->createPost($validated);
         return redirect('/posts');
     }
 
     public function show($id)
     {
-        $post = Post::findOrFail($id);
-        $comments = Comment::where('post_id', $post->id)->latest()->get();
+        $post = $this->postRepository->findById($id);
+        $comments = $this->postRepository->getComments($post->id);
         return view('posts.show', ['post' => $post, 'comments' => $comments]);
     }
 
     public function edit($id)
     {
-        $post = Post::findOrFail($id);
-        if ($post->user_id !== auth()->id()) {
-            abort(403, 'この操作は許可されていません');
-        }
+        $post = $this->postRepository->findById($id);
+        Gate::authorize('update', $post);
         return view('posts.edit', ['post' => $post]);
     }
 
     public function update(Request $request, $id)
     {
-        $post = Post::findOrFail($id);
-        if ($post->user_id !== auth()->id()) {
-            abort(403, 'この操作は許可されていません');
-        }
-        $request->validate([
+        $post = $this->postRepository->findById($id);
+        Gate::authorize('update', $post);
+        $validated = $this->validatePost($request);
+        $this->postService->updatePost($post, $validated);
+        return redirect('/posts/' . $post->id);
+    }
+
+    public function destroy($id)
+    {
+        $post = $this->postRepository->findById($id);
+        Gate::authorize('delete', $post);
+        $this->postService->deletePost($post);
+        return redirect('/posts');
+    }
+
+    // 入力チェック(store と update で同じなので1か所にまとめた)
+    private function validatePost(Request $request)
+    {
+        return $request->validate([
             'title' => 'required|max:255',
             'category' => 'required|max:50',
             'content' => 'required',
@@ -70,20 +77,5 @@ class PostController extends Controller
             'category.required' => 'カテゴリーを入れてください',
             'content.required' => '本文を入れてください',
         ]);
-        $post->title = $request->input('title');
-        $post->category = $request->input('category');
-        $post->content = $request->input('content');
-        $post->save();
-        return redirect('/posts/' . $post->id);
-    }
-
-    public function destroy($id)
-    {
-        $post = Post::findOrFail($id);
-        if ($post->user_id !== auth()->id()) {
-            abort(403, 'この操作は許可されていません');
-        }
-        $post->delete();
-        return redirect('/posts');
     }
 }

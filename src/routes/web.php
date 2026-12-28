@@ -4,6 +4,7 @@ use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\CommentController;
+use App\Http\Controllers\TaskController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\ReservationController;
@@ -51,6 +52,9 @@ Route::middleware('auth')->group(function () {
     // コメントを書く・消す(コメント係へ)
     Route::post('/posts/{id}/comments', [CommentController::class, 'store']);
     Route::post('/comments/{id}/delete', [CommentController::class, 'destroy']);
+
+    // タスク管理(タスク受付へ)
+    Route::resource('tasks', TaskController::class)->only(['index', 'store', 'update', 'destroy']);
 });
 
 Route::get('/posts/{id}', [PostController::class, 'show']);
