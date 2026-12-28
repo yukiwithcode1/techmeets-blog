@@ -22,7 +22,7 @@ class PostRepository
     // 記事に付いたコメントを新しい順に
     public function getComments(int $postId)
     {
-        return Comment::where('post_id', $postId)->latest()->get();
+            return Comment::with('user')->where('post_id', $postId)->latest()->get();
     }
 
     // 新しい記事をしまう
