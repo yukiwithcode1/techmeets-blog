@@ -182,3 +182,38 @@ Docker Compose で Laravel の開発環境を作るプロジェクトです。
 
 - Breeze が上書きする `layouts/app.blade.php` の代わりに、ブログ・商品・イベントの画面は `layouts/blog.blade.php` を使っている
 - Docker の app コンテナには Node.js が入っていないため、npm はホスト側で実行する
+
+
+## Week 9:設計・責務分離(Repository / Service / Policy)
+
+### やったこと
+
+| 内容 | 説明 |
+|---|---|
+| 記事機能のリファクタリング(基本課題) | DB の読み書きを PostRepository、保存とログの段取りを PostService に分け、PostController は受付だけにした |
+| 認可を Policy に移した | 自分の記事だけ編集・削除できるチェックを、abort(403) から PostPolicy と Gate::authorize に変えた |
+| タスク管理(練習課題1) | 最初から Repository / Service の形で作成。自分のタスクだけ追加・完了切り替え・削除できる。ルートは Route::resource |
+| 商品管理のリファクタリング(練習課題2) | ProductController の重複していた入力チェックと保存処理をまとめ、ProductRepository と ProductService に分けた |
+
+### 追加したファイル
+
+| 場所 | ファイル |
+|---|---|
+| app/Repositories | PostRepository.php / TaskRepository.php / ProductRepository.php |
+| app/Services | PostService.php / TaskService.php / ProductService.php |
+| app/Policies | PostPolicy.php |
+
+### 追加したテーブル
+
+| テーブル | カラム | 型 | 説明 |
+|---|---|---|---|
+| tasks | id | bigint | 主キー |
+| tasks | user_id | foreignId | 誰のタスクか(ユーザー削除で一緒に削除) |
+| tasks | title | string | やること |
+| tasks | is_done | boolean(初期値 false) | 完了したかどうか |
+| tasks | created_at / updated_at | timestamp | 作成・更新日時 |
+
+### 使い方
+
+- `docker compose exec app php artisan migrate` で tasks テーブルを作る
+- ログインして http://localhost/tasks を開く
