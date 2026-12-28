@@ -25,7 +25,7 @@
         @foreach ($tasks as $task)
             <li class="list-group-item d-flex align-items-center gap-2">
                 @if ($task->is_done)
-                    <span class="flex-grow-1 text-muted text-decoration-line-through">{{ $task->title }}</span>
+                    <span class="flex-grow-1 text-decoration-line-through" style="text-decoration-thickness: 2px;">{{ $task->title }}</span>
                 @else
                     <span class="flex-grow-1">{{ $task->title }}</span>
                 @endif
