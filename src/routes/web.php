@@ -62,12 +62,12 @@ Route::get('/posts/{id}', [PostController::class, 'show']);
 // ===== 商品管理(商品係へ) =====
 
 Route::get('/products', [ProductController::class, 'index']);
-Route::get('/products/create', [ProductController::class, 'create']);
-Route::post('/products', [ProductController::class, 'store']);
+Route::get('/products/create', [ProductController::class, 'create'])->middleware('auth');
+Route::post('/products', [ProductController::class, 'store'])->middleware('auth');
 Route::get('/products/{id}', [ProductController::class, 'show']);
-Route::get('/products/{id}/edit', [ProductController::class, 'edit']);
-Route::post('/products/{id}/update', [ProductController::class, 'update']);
-Route::post('/products/{id}/delete', [ProductController::class, 'destroy']);
+Route::get('/products/{id}/edit', [ProductController::class, 'edit'])->middleware('auth');
+Route::post('/products/{id}/update', [ProductController::class, 'update'])->middleware('auth');
+Route::post('/products/{id}/delete', [ProductController::class, 'destroy'])->middleware('auth');
 
 // ===== イベント(イベント係へ) =====
 
@@ -77,5 +77,5 @@ Route::post('/events/{id}/reserve', [EventController::class, 'reserve']);
 
 // ===== 予約(予約係へ) =====
 
-Route::get('/reservations', [ReservationController::class, 'index']);
-Route::post('/reservations/{id}/cancel', [ReservationController::class, 'cancel']);
+Route::get('/reservations', [ReservationController::class, 'index'])->middleware('auth');
+Route::post('/reservations/{id}/cancel', [ReservationController::class, 'cancel'])->middleware('auth');
