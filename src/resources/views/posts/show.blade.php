@@ -5,6 +5,9 @@
     <p>
         <span class="badge bg-secondary">{{ $post->category }}</span>
     </p>
+    @if ($post->image_path)
+        <p><img src="{{ $post->imageUrl() }}" alt="{{ $post->title }}" class="img-fluid rounded" style="max-height: 480px"></p>
+    @endif
     <p>{{ $post->content }}</p>
 
     @if (auth()->check() && $post->user_id === auth()->id())
