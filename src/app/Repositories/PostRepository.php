@@ -10,7 +10,7 @@ class PostRepository
     // 一覧用:2件ずつページ分け
     public function getAll()
     {
-        return Post::paginate(2);
+        return Post::with('user')->paginate(2);
     }
 
     // IDで1件(なければ404)
