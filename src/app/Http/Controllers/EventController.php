@@ -43,6 +43,6 @@ class EventController extends Controller
         $reservation->people = $request->input('people');
         $reservation->reserved_at = $request->input('reserved_at');
         $reservation->save();
-        return redirect('/reservations');
+        return redirect('/events/' . $event->id)->with('message', '予約を受け付けました');
     }
 }

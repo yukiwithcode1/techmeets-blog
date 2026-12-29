@@ -7,7 +7,7 @@
     </p>
     <p>{{ $post->content }}</p>
 
-    @if ($post->user_id === auth()->id())
+    @if (auth()->check() && $post->user_id === auth()->id())
         <a href="/posts/{{ $post->id }}/edit" class="btn btn-primary">直す</a>
 
         <form method="POST" action="/posts/{{ $post->id }}/delete" class="d-inline" onsubmit="return confirm('本当に消しますか?')">
