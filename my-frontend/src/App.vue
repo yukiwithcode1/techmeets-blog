@@ -1,6 +1,11 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import HelloWorld from './components/HelloWorld.vue'
+import PostForm from './components/PostForm.vue'
 import PostList from './components/PostList.vue'
+
+// 投稿できたら数字を増やして、一覧を作り直す(作り直すと、もう一度取りに行く)
+const listKey = ref(0)
 </script>
 
 <template>
@@ -13,7 +18,8 @@ import PostList from './components/PostList.vue'
   </header>
 
   <main>
-    <PostList />
+    <PostForm @created="listKey++" />
+    <PostList :key="listKey" />
   </main>
 </template>
 

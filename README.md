@@ -217,3 +217,45 @@ Docker Compose で Laravel の開発環境を作るプロジェクトです。
 
 - `docker compose exec app php artisan migrate` で tasks テーブルを作る
 - ログインして http://localhost/tasks を開く
+
+## Week 10:API とフロントエンド(Vue.js)
+
+### やったこと
+
+| 内容 | 説明 |
+|---|---|
+| 投稿の API(基本課題) | 一覧・1件取得・新規作成を JSON で返す。返す項目は PostResource でそろえた |
+| Vue.js の画面(基本課題) | axios で API を呼び出し、タイトル・本文・投稿者を一覧表示する |
+| CORS の設定(基本課題) | フロントエンドの URL だけを許可した |
+| 投稿フォーム(練習課題1) | 画面から記事を投稿し、保存したあとに一覧を取り直す |
+| コンポーネント分割(練習課題2) | 一覧・1件分の表示・フォームの3つに分けた |
+
+### API
+
+| メソッド | URL | できること |
+|---|---|---|
+| GET | /api/posts | 記事の一覧 |
+| GET | /api/posts/{id} | 記事を1件取得 |
+| POST | /api/posts | 記事の新規作成(認証なし。テスト用ユーザーの投稿になる) |
+
+### 動かし方
+
+初めての場合は、先に上の「セットアップ手順」を終わらせておく。
+
+Laravel(API)
+
+1. Docker を起動する:`docker compose up -d`
+2. PHP の部品を入れる:`docker compose exec app composer install`
+3. テーブルを作る:`docker compose exec app php artisan migrate`
+4. テスト用ユーザーを作る:`docker compose exec app php artisan db:seed`
+5. http://localhost/api/posts を開き、JSON が表示されれば成功
+
+my-frontend(Vue.js。Node.js 22.18 以上の 22 系、または 24.12 以上が必要)
+
+1. 部品を入れる:`npm --prefix my-frontend install`
+2. 起動する:`npm --prefix my-frontend run dev`
+3. http://localhost:5173 を開く
+
+### コンポーネント分割の理由
+
+画面を「記事を取ってきて並べる PostList」「1件分を見せる PostCard」「新しい記事を送る PostForm」の3つに分けました。仕事ごとに分けると、直す場所がすぐ分かるからです。たとえば記事の見た目を変えたいときは PostCard を1か所直せば、すべての記事に反映されます。PostForm は投稿が終わったことを知らせるだけにして、一覧の取り直しは PostList に任せました。
