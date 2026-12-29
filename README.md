@@ -259,3 +259,48 @@ my-frontend(Vue.js。Node.js 22.18 以上の 22 系、または 24.12 以上が�
 ### コンポーネント分割の理由
 
 画面を「記事を取ってきて並べる PostList」「1件分を見せる PostCard」「新しい記事を送る PostForm」の3つに分けました。仕事ごとに分けると、直す場所がすぐ分かるからです。たとえば記事の見た目を変えたいときは PostCard を1か所直せば、すべての記事に反映されます。PostForm は投稿が終わったことを知らせるだけにして、一覧の取り直しは PostList に任せました。
+
+## Week 11:AWS へのデプロイ
+
+### 使ったもの
+
+| サービス | 役割 |
+|---|---|
+| EC2(Ubuntu、t3.micro) | Laravel を Docker で動かすサーバー |
+| Elastic IP | EC2 を止めても変わらない住所 |
+| RDS(MySQL 8.4) | 記事やユーザーを保存するデータベース |
+| S3 | 記事の画像の保存場所 |
+
+公開した URL:http://3.114.120.14/posts (使わないときは EC2 と RDS を停止しています)
+
+### デプロイ手順
+
+1. EC2 に SSH で入り、Docker をインストールする
+2. リポジトリを取得する:`git clone https://github.com/yukiwithcode1/techmeets-blog.git`
+3. `cd techmeets-blog` で移動し、直下の `.env` に `COMPOSE_FILE=docker-compose.prod.yml` と書く(DB は RDS を使うので、nginx と app だけを動かす)
+4. `cp src/.env.example src/.env` のあと、次の値を書く
+   - `APP_ENV=production`、`APP_DEBUG=false`、`APP_URL`
+   - RDS の接続先:`DB_CONNECTION=mysql`、`DB_HOST`、`DB_PORT`、`DB_DATABASE`、`DB_USERNAME`、`DB_PASSWORD`
+   - S3 の設定:`FILESYSTEM_DISK=s3`、`AWS_DEFAULT_REGION`、`AWS_BUCKET`
+5. 起動する:`docker compose up -d --build`
+6. PHP の部品を入れる:`docker compose exec app composer install --no-dev`
+7. 書き込みの許可をつける:`docker compose exec app chown -R www-data:www-data storage bootstrap/cache`
+8. 画面の CSS と JS を作る:`docker run --rm -v "$(pwd)/src:/app" -w /app node:lts sh -c "npm ci && npm run build"`
+9. アプリのキーを作る:`docker compose exec app php artisan key:generate`
+10. テーブルを作る:`docker compose exec app php artisan migrate --force`
+
+### セキュリティグループの設計理由
+
+| 対象 | ポート | 許可する相手 | 理由 |
+|---|---|---|---|
+| EC2 | 22(SSH) | 自分の IP だけ | サーバーを操作する入り口なので、自分だけが入れればよい。全員に開けると、総当たりの攻撃を受けやすくなる |
+| EC2 | 80(HTTP) | 全員(0.0.0.0/0) | ブログは誰でも見られるようにしたいから |
+| RDS | 3306(MySQL) | EC2 のセキュリティグループだけ | データベースを使うのは Laravel だけ。インターネットから直接さわれないようにする |
+
+443(HTTPS)は Week 13 で使うときに開けます。使わないポートは開けていません。
+
+### S3 の画像
+
+- 記事の投稿画面で画像を選ぶと S3 に保存し、場所を `posts.image_path` に入れる
+- バケットは公開せず、30分だけ使える URL(`temporaryUrl`)で表示する
+- アクセスキーの代わりに、EC2 に IAM ロールをつけた。キーを `.env` に書かないので、もれる心配がない。許可したのは、このバケットの中の操作だけ

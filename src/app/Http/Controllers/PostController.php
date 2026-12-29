@@ -29,8 +29,15 @@ class PostController extends Controller
     public function store(Request $request)
     {
         $validated = $this->validatePost($request);
+        $request->validate([
+            'image' => 'nullable|image|max:5120',
+        ], [
+            'image.image' => '画像は JPG か PNG を選んでください',
+            'image.max' => '画像は 5MB までにしてください',
+            'image.uploaded' => '画像を受け取れませんでした。5MB までの画像を選んでください',
+        ]);
         $validated['user_id'] = auth()->id();
-        $this->postService->createPost($validated);
+        $this->postService->createPost($validated, $request->file('image'));
         return redirect('/posts');
     }
 

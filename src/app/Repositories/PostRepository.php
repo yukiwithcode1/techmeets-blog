@@ -33,6 +33,7 @@ class PostRepository
         $post->category = $data['category'];
         $post->content = $data['content'];
         $post->user_id = $data['user_id'];
+        $post->image_path = $data['image_path'] ?? null;
         $post->save();
         return $post;
     }
