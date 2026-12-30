@@ -297,7 +297,7 @@ my-frontend(Vue.js。Node.js 22.18 以上の 22 系、または 24.12 以上が�
 | EC2 | 80(HTTP) | 全員(0.0.0.0/0) | ブログは誰でも見られるようにしたいから |
 | RDS | 3306(MySQL) | EC2 のセキュリティグループだけ | データベースを使うのは Laravel だけ。インターネットから直接さわれないようにする |
 
-443(HTTPS)は Week 13 で使うときに開けます。使わないポートは開けていません。
+443(HTTPS)は Week 13 で全員に開けました。使わないポートは開けていません。
 
 ### S3 の画像
 
@@ -344,3 +344,28 @@ stripe trigger payment_intent.succeeded
 
 - `payment_method_types` は新しい Stripe API で使えなくなったので、`allowed_payment_method_types` を使った
 - `stripe listen` は、受け取るイベントの指定が必要になったので、`--events` をつけた
+
+## Week 13:独自ドメインと HTTPS
+
+公開したブログ:https://yukiwithcode.com/posts
+
+### お客さんが来てからの流れ
+
+1. DNS が `yukiwithcode.com` を `3.114.120.14` に変える
+2. EC2 の Nginx が受け付ける(80番と443番)
+3. Nginx が `127.0.0.1:8000` のブログに渡す
+
+`http://` や `www` ありで来た人は、`https://yukiwithcode.com` に案内する。
+
+### 動作確認のコマンド
+
+| コマンド | 出たもの | 意味 |
+|---|---|---|
+| `dig yukiwithcode.com +short` | `3.114.120.14` | ドメインが自分のサーバー(EC2)につながっている |
+| `curl -I https://yukiwithcode.com/posts` | `200 OK`、`Server: nginx` | ページが開けた。返事をしたのは受付の Nginx |
+| `curl -I http://yukiwithcode.com/posts` | `301`、`Location: https://...` | 引っこしの案内。https の住所に行く |
+| `sudo certbot certificates` | `Expiry Date: 2027-03-30` | 証明書の期限。`certbot.timer` が動いていて、自動で更新される |
+
+### つまずいたところ
+
+https にしたら、ログイン画面のかざり(CSS)が消えた。CSS の住所が `http://` のままで、Safari が受け取らなかったから。`trustProxies` と `APP_URL` を直したら元に戻った。
