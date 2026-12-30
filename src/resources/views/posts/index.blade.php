@@ -5,6 +5,8 @@
 
     <p><a href="/posts/create" class="btn btn-success">記事を書く</a></p>
 
+    @include("posts.search")
+
     <table class="table">
         <thead>
             <tr>

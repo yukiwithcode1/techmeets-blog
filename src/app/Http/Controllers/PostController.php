@@ -15,10 +15,14 @@ class PostController extends Controller
         private PostService $postService
     ) {}
 
-    public function index()
+    public function index(Request $request)
     {
-        $posts = $this->postRepository->getAll();
-        return view('posts.index', ['posts' => $posts]);
+        // さがす言葉と並び順を、住所(?q=…&sort=…)から受け取る
+        $search = is_string($request->query("q")) ? trim($request->query("q")) : "";
+        $sort = $request->query("sort") === "popular" ? "popular" : "new";
+
+        $posts = $this->postRepository->getAll($search, $sort);
+        return view("posts.index", ["posts" => $posts, "search" => $search, "sort" => $sort]);
     }
 
     public function create()
