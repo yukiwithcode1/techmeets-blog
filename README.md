@@ -304,3 +304,43 @@ my-frontend(Vue.js。Node.js 22.18 以上の 22 系、または 24.12 以上が�
 - 記事の投稿画面で画像を選ぶと S3 に保存し、場所を `posts.image_path` に入れる
 - バケットは公開せず、30分だけ使える URL(`temporaryUrl`)で表示する
 - アクセスキーの代わりに、EC2 に IAM ロールをつけた。キーを `.env` に書かないので、もれる心配がない。許可したのは、このバケットの中の操作だけ
+
+
+## Week 12:外部 API 連携(Stripe・メール・Webhook)
+
+### できること
+
+| 機能 | 内容 |
+|---|---|
+| 投げ銭 | 記事のページの「応援する」ボタンから、Stripe のテスト決済で500円を払える |
+| 応援の履歴 | だれが・どの記事を・いくら応援したかを `supports` テーブルに保存する |
+| 登録メール | 会員登録をすると、お礼のメールが送られる(Mailpit で確認) |
+| Webhook | Stripe からの決済完了のお知らせを受け取り、決済 ID をログに残す |
+
+### 動かし方
+
+1. `src/.env` に次の値を書く(値は GitHub に載せない)
+   - `STRIPE_KEY`、`STRIPE_SECRET`、`STRIPE_WEBHOOK_SECRET`
+   - `MAIL_MAILER=smtp`、`MAIL_HOST=mailpit`、`MAIL_PORT=1025`
+2. `docker compose up -d`
+3. `docker compose exec app composer install`
+4. `docker compose exec app php artisan migrate`
+5. メールの確認:http://localhost:8025
+
+Webhook を試すときは、Stripe CLI で次を実行し、表示された `whsec_` で始まる値を `STRIPE_WEBHOOK_SECRET` に入れる。
+
+```
+stripe listen --events payment_intent.succeeded --forward-to localhost/api/webhook/stripe
+stripe trigger payment_intent.succeeded
+```
+
+### 気をつけたところ
+
+- Stripe が使えないときは、英語のエラー画面ではなく日本語の案内を出し、くわしい理由はログに残す
+- 同じ決済を二重に保存しないように、`stripe_session_id` を重複できない列にした
+- Webhook は署名を確かめ、合わないものは 400 で断る
+
+### 教材とちがうところ
+
+- `payment_method_types` は新しい Stripe API で使えなくなったので、`allowed_payment_method_types` を使った
+- `stripe listen` は、受け取るイベントの指定が必要になったので、`--events` をつけた

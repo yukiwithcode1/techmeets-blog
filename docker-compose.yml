@@ -51,6 +51,14 @@ services:
     networks:
       - app-network
 
+  # Mailpit（開発用のメール受信ツール）
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "8025:8025"
+    networks:
+      - app-network
+
 # 永続化ボリューム
 volumes:
   db-data:

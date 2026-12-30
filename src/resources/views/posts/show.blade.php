@@ -19,6 +19,16 @@
         </form>
     @endif
 
+    @auth
+        <form method="POST" action="{{ route('supports.create', $post->id) }}" class="mt-3">
+            @csrf
+            @error('payment')
+                <div class="alert alert-danger">{{ $message }}</div>
+            @enderror
+            <button type="submit" class="btn btn-warning btn-lg">☕ この記事の書き手を応援する(500円)</button>
+        </form>
+    @endauth
+
     <p class="mt-3"><a href="/posts">一覧にもどる</a></p>
 
     <hr>
@@ -40,9 +50,9 @@
     @endforeach
 
     @auth
-        @if ($errors->any())
+        @if ($errors->has('body'))
             <div class="alert alert-danger">
-                @foreach ($errors->all() as $error)
+                @foreach ($errors->get('body') as $error)
                     <p class="mb-0">{{ $error }}</p>
                 @endforeach
             </div>
