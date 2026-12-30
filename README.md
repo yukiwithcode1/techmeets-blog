@@ -369,3 +369,34 @@ stripe trigger payment_intent.succeeded
 ### つまずいたところ
 
 https にしたら、ログイン画面のかざり(CSS)が消えた。CSS の住所が `http://` のままで、Safari が受け取らなかったから。`trustProxies` と `APP_URL` を直したら元に戻った。
+
+## Week 14:テストと品質管理
+
+### 動かし方
+
+| コマンド | すること |
+|---|---|
+| `docker compose exec app php artisan test` | 全部のテストを動かす |
+| `docker compose exec app php artisan test --coverage` | テストで通ったコードの割合も出す |
+| `cd my-frontend && npx eslint src/` | 画面のコードの書き方を点検する |
+| `cd my-frontend && npm audit` | 画面の部品に危ない物がないか調べる |
+| `docker compose exec app composer audit` | Laravel の部品に危ない物がないか調べる |
+
+テストはメモリの中の SQLite で動くので、ブログの記事は消えない。カバレッジには PCOV を使う(`docker compose build` が必要)。
+
+### 足した機能
+
+- いいねボタン(もう一度押すと取り消し)。先にテストを書いてから作った。押すと花火が出て、ページは開き直さない
+- 記事一覧に、いいねの数を出した
+- 記事をさがす欄と、人気順の並べかえ。1ページに10件出す
+- カテゴリーごとに色を付けた(未分類は灰色)
+- ログインしているかどうかの表示と、ログイン・ログアウトのボタン
+- ページの案内を日本語にした
+
+いいねの表を作るため、`docker compose exec app php artisan migrate` が必要。
+
+### 教材とちがうところ
+
+- 割引と税込みの計算は、切り捨てではなく四捨五入にした。小数の計算で1円ずれることがあったから
+- ESLint は、TypeScript も読めるように `typescript-eslint` を足した
+- `phpunit.xml` のデータベースの設定は、`env` のほかに `server` にも書いた。まちがって本物のデータベースを消さないため

@@ -9,6 +9,7 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\SupportController;
+use App\Http\Controllers\LikeController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -53,6 +54,9 @@ Route::middleware('auth')->group(function () {
     // コメントを書く・消す(コメント係へ)
     Route::post('/posts/{id}/comments', [CommentController::class, 'store']);
     Route::post('/comments/{id}/delete', [CommentController::class, 'destroy']);
+
+    // いいね(いいね係へ)
+    Route::post("/posts/{post}/like", [LikeController::class, "toggle"]);
 
     // 投げ銭(応援係へ)
     Route::post('/posts/{post}/support', [SupportController::class, 'create'])->name('supports.create');

@@ -21,9 +21,8 @@ async function createPost() {
     const response = await axios.post('http://localhost:80/api/posts', form.value)
     emit('created', response.data.data)
     form.value = { title: '', content: '' }
-  } catch (e) {
+  } catch {
     failed.value = true
-    console.error('登録失敗:', e.response?.data)
   }
 }
 </script>

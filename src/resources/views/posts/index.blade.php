@@ -5,11 +5,14 @@
 
     <p><a href="/posts/create" class="btn btn-success">記事を書く</a></p>
 
+    @include("posts.search")
+
     <table class="table">
         <thead>
             <tr>
                 <th>タイトル</th>
                 <th>カテゴリー</th>
+                <th>いいね</th>
                 <th>投稿日</th>
             </tr>
         </thead>
@@ -17,12 +20,13 @@
             @foreach ($posts as $post)
                 <tr>
                     <td><a href="/posts/{{ $post->id }}">{{ $post->title }}</a></td>
-                    <td><span class="badge bg-secondary">{{ $post->category }}</span></td>
+                    <td>@include("posts.category")</td>
+                    <td class="text-danger">♥ {{ $post->likes_count }}</td>
                     <td>{{ $post->created_at }}</td>
                 </tr>
             @endforeach
         </tbody>
     </table>
 
-    {{ $posts->links('pagination::bootstrap-5') }}
+    {{ $posts->links('posts.pagination') }}
 @endsection

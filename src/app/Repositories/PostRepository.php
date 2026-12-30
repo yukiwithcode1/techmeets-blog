@@ -7,10 +7,25 @@ use App\Models\Post;
 
 class PostRepository
 {
-    // 一覧用:2件ずつページ分け
-    public function getAll()
+    // 一覧用:さがして、並べて、10件ずつページ分け
+    public function getAll(string $search = "", string $sort = "new")
     {
-        return Post::with('user')->latest('id')->paginate(2);
+        $query = Post::with("user")->withCount("likes");
+
+        // タイトルか本文に、その言葉が入っている記事
+        if ($search !== "") {
+            $query->where(function ($q) use ($search) {
+                $q->where("title", "like", "%{$search}%")
+                    ->orWhere("content", "like", "%{$search}%");
+            });
+        }
+
+        // 人気順なら、いいねの多い順
+        if ($sort === "popular") {
+            $query->orderByDesc("likes_count");
+        }
+
+        return $query->latest("id")->paginate(10)->withQueryString();
     }
 
     // IDで1件(なければ404)

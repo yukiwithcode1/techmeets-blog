@@ -9,6 +9,7 @@
     <nav class="navbar navbar-dark bg-primary mb-4">
         <div class="container">
             <a class="navbar-brand" href="/posts">ゆうきのブログ</a>
+            @include("layouts.login-status")
         </div>
     </nav>
     <div class="container">
