@@ -12,7 +12,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // 受付の Nginx が伝える「https で来た」を信じる
+        $middleware->trustProxies(at: "*");
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
