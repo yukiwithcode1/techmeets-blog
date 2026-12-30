@@ -22,6 +22,9 @@
     @auth
         <form method="POST" action="{{ route('supports.create', $post->id) }}" class="mt-3">
             @csrf
+            @error('payment')
+                <div class="alert alert-danger">{{ $message }}</div>
+            @enderror
             <button type="submit" class="btn btn-warning btn-lg">☕ この記事の書き手を応援する(500円)</button>
         </form>
     @endauth
@@ -47,9 +50,9 @@
     @endforeach
 
     @auth
-        @if ($errors->any())
+        @if ($errors->has('body'))
             <div class="alert alert-danger">
-                @foreach ($errors->all() as $error)
+                @foreach ($errors->get('body') as $error)
                     <p class="mb-0">{{ $error }}</p>
                 @endforeach
             </div>
