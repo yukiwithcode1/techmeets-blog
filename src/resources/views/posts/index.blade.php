@@ -20,7 +20,7 @@
             @foreach ($posts as $post)
                 <tr>
                     <td><a href="/posts/{{ $post->id }}">{{ $post->title }}</a></td>
-                    <td><span class="badge bg-secondary">{{ $post->category }}</span></td>
+                    <td>@include("posts.category")</td>
                     <td class="text-danger">♥ {{ $post->likes_count }}</td>
                     <td>{{ $post->created_at }}</td>
                 </tr>

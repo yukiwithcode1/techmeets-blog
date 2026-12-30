@@ -3,7 +3,7 @@
 @section('content')
     <h1>{{ $post->title }}</h1>
     <p>
-        <span class="badge bg-secondary">{{ $post->category }}</span>
+        @include("posts.category")
     </p>
     @if ($post->image_path)
         <p><img src="{{ $post->imageUrl() }}" alt="{{ $post->title }}" class="img-fluid rounded" style="max-height: 480px"></p>
