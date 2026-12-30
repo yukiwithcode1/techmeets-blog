@@ -18,6 +18,14 @@ class LikeController extends Controller
             Like::create(['post_id' => $post->id, 'user_id' => auth()->id()]);
         }
 
+        // 画面の JavaScript から来たときは、結果だけを返す
+        if (request()->wantsJson()) {
+            return response()->json([
+                "liked" => $like === null,
+                "count" => $post->likes()->count(),
+            ]);
+        }
+
         return redirect('/posts/' . $post->id);
     }
 }

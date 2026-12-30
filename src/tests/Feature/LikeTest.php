@@ -49,4 +49,14 @@ class LikeTest extends TestCase
 
         $this->post($page . '/like')->assertRedirect('/login');
     }
+
+    // ページを開き直さないとき:結果だけが返る
+    public function test_like_returns_json(): void
+    {
+        $page = "/posts/" . Post::factory()->create()->id;
+        $this->actingAs(User::factory()->create());
+
+        $this->postJson($page . "/like")->assertExactJson(["liked" => true, "count" => 1]);
+        $this->postJson($page . "/like")->assertExactJson(["liked" => false, "count" => 0]);
+    }
 }
