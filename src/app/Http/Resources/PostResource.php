@@ -16,7 +16,7 @@ class PostResource extends JsonResource
             'user'       => [
                 'name' => $this->user?->name,
             ],
-            'created_at' => $this->created_at?->toDateString(),
+            'created_at' => $this->created_at?->toIso8601String(),
         ];
     }
 }
