@@ -21,9 +21,8 @@ onMounted(async () => {
   try {
     const response = await axios.get('http://localhost:80/api/posts')
     posts.value = response.data.data
-  } catch (e) {
+  } catch {
     error.value = true
-    console.error('取得失敗:', e)
   } finally {
     loading.value = false
   }
