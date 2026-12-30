@@ -10,6 +10,7 @@
             <tr>
                 <th>タイトル</th>
                 <th>カテゴリー</th>
+                <th>いいね</th>
                 <th>投稿日</th>
             </tr>
         </thead>
@@ -18,6 +19,7 @@
                 <tr>
                     <td><a href="/posts/{{ $post->id }}">{{ $post->title }}</a></td>
                     <td><span class="badge bg-secondary">{{ $post->category }}</span></td>
+                    <td class="text-danger">♥ {{ $post->likes_count }}</td>
                     <td>{{ $post->created_at }}</td>
                 </tr>
             @endforeach
