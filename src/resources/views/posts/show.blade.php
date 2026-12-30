@@ -19,6 +19,13 @@
         </form>
     @endif
 
+    @auth
+        <form method="POST" action="{{ route('supports.create', $post->id) }}" class="mt-3">
+            @csrf
+            <button type="submit" class="btn btn-warning btn-lg">☕ この記事の書き手を応援する(500円)</button>
+        </form>
+    @endauth
+
     <p class="mt-3"><a href="/posts">一覧にもどる</a></p>
 
     <hr>

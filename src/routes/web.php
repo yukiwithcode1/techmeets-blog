@@ -8,6 +8,7 @@ use App\Http\Controllers\TaskController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\ReservationController;
+use App\Http\Controllers\SupportController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -53,11 +54,15 @@ Route::middleware('auth')->group(function () {
     Route::post('/posts/{id}/comments', [CommentController::class, 'store']);
     Route::post('/comments/{id}/delete', [CommentController::class, 'destroy']);
 
+    // 投げ銭(応援係へ)
+    Route::post('/posts/{post}/support', [SupportController::class, 'create'])->name('supports.create');
+    Route::get('/supports/success', [SupportController::class, 'success'])->name('supports.success');
+
     // タスク管理(タスク受付へ)
     Route::resource('tasks', TaskController::class)->only(['index', 'store', 'update', 'destroy']);
 });
 
-Route::get('/posts/{id}', [PostController::class, 'show']);
+Route::get('/posts/{id}', [PostController::class, 'show'])->name('posts.show');
 
 // ===== 商品管理(商品係へ) =====
 
