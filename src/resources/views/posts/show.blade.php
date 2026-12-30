@@ -10,6 +10,8 @@
     @endif
     <p>{{ $post->content }}</p>
 
+    @include("posts.like")
+
     @if (auth()->check() && $post->user_id === auth()->id())
         <a href="/posts/{{ $post->id }}/edit" class="btn btn-primary">直す</a>
 
@@ -25,7 +27,7 @@
             @error('payment')
                 <div class="alert alert-danger">{{ $message }}</div>
             @enderror
-            <button type="submit" class="btn btn-warning btn-lg">☕ この記事の書き手を応援する(500円)</button>
+            <button type="submit" class="btn btn-outline-secondary btn-sm rounded-pill">☕ 応援する(500円)</button>
         </form>
     @endauth
 

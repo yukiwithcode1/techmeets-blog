@@ -24,5 +24,5 @@
         </tbody>
     </table>
 
-    {{ $posts->links('pagination::bootstrap-5') }}
+    {{ $posts->links('posts.pagination') }}
 @endsection

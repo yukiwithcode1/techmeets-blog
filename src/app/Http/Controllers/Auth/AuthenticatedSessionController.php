@@ -16,6 +16,11 @@ class AuthenticatedSessionController extends Controller
      */
     public function create(): View
     {
+        // ブログのボタンから来た人は、ログイン後に記事一覧へ戻す
+        if (request("from") === "blog") {
+            redirect()->setIntendedUrl(url("/posts"));
+        }
+
         return view('auth.login');
     }
 
@@ -42,6 +47,6 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerateToken();
 
-        return redirect('/');
+        return redirect($request->input("from") === "blog" ? "/posts" : "/");
     }
 }

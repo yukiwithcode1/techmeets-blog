@@ -16,6 +16,18 @@ class Post extends Model
         return $this->belongsTo(User::class);
     }
 
+    // この記事に付いたいいね
+    public function likes()
+    {
+        return $this->hasMany(Like::class);
+    }
+
+    // この人は、もういいねを押したか
+    public function isLikedBy(?User $user): bool
+    {
+        return $user !== null && $this->likes()->where("user_id", $user->id)->exists();
+    }
+
     // 画像を見るための、30分だけ使える住所(画像がなければ null)
     public function imageUrl(): ?string
     {
