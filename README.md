@@ -334,7 +334,7 @@ stripe listen --events payment_intent.succeeded --forward-to localhost/api/webho
 stripe trigger payment_intent.succeeded
 ```
 
-### 工夫したところ
+### 気をつけたところ
 
 - Stripe が使えないときは、英語のエラー画面ではなく日本語の案内を出し、くわしい理由はログに残す
 - 同じ決済を二重に保存しないように、`stripe_session_id` を重複できない列にした
