@@ -18,7 +18,7 @@ class PostImageTest extends TestCase
         Storage::fake();
         $this->actingAs(User::factory()->create());
 
-        $this->post('/posts', ['title' => 'a', 'category' => 'b', 'content' => 'c', 'image' => UploadedFile::fake()->image('x.jpg')])
+        $this->post('/posts', ['title' => 'a', 'category' => 'b', 'content' => 'c', 'image' => UploadedFile::fake()->image('x.png')])
             ->assertRedirect('/posts');
         $post = Post::firstOrFail();
         Storage::assertExists($post->image_path);

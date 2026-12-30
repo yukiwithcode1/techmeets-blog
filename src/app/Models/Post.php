@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 
 class Post extends Model
 {
+    use HasFactory; // テストで仮の記事を作れるようにする
+
     // この記事を書いた人をたどる道
     public function user()
     {
