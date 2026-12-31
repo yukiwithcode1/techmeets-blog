@@ -12,7 +12,8 @@ class TaskController extends Controller
     public function __construct(
         private TaskRepository $taskRepository,
         private TaskService $taskService
-    ) {}
+    ) {
+    }
 
     // 一覧:自分のタスクだけ
     public function index()

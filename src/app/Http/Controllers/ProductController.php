@@ -12,7 +12,8 @@ class ProductController extends Controller
     public function __construct(
         private ProductRepository $productRepository,
         private ProductService $productService
-    ) {}
+    ) {
+    }
 
     public function index()
     {

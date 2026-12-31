@@ -10,10 +10,13 @@ use Illuminate\Queue\SerializesModels;
 
 class WelcomeMail extends Mailable
 {
-    use Queueable, SerializesModels;
+    use Queueable;
+    use SerializesModels;
 
     // だれに送るか(名前)を受け取る
-    public function __construct(public string $userName) {}
+    public function __construct(public string $userName)
+    {
+    }
 
     // 封筒:メールの題名
     public function envelope(): Envelope

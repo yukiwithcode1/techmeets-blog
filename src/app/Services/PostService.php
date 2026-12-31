@@ -14,7 +14,8 @@ class PostService
     // 「倉庫番(PostRepository)をください」と書くだけで、Laravel が用意してくれる(DI)
     public function __construct(
         private PostRepository $postRepository
-    ) {}
+    ) {
+    }
 
     // 記事を投稿する段取り
     public function createPost(array $data, ?UploadedFile $image = null)
