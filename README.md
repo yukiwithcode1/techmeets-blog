@@ -400,3 +400,31 @@ https にしたら、ログイン画面のかざり(CSS)が消えた。CSS の�
 - 割引と税込みの計算は、切り捨てではなく四捨五入にした。小数の計算で1円ずれることがあったから
 - ESLint は、TypeScript も読めるように `typescript-eslint` を足した
 - `phpunit.xml` のデータベースの設定は、`env` のほかに `server` にも書いた。まちがって本物のデータベースを消さないため
+
+## Week 15:自動チェックと自動公開(CI/CD)
+
+`main` に合体すると、GitHub が下の順番で動く。途中で失敗したら、そこで止まって公開されない。
+
+1. コードのチェック(PHP CS Fixer、PHPStan)
+2. テスト(PHPUnit)。カバレッジも出る
+3. 公開(サーバーに届けて、`https://yukiwithcode.com` を新しくする)
+
+指示書は `.github/workflows/pipeline.yml`。
+
+### 手元で動かすとき
+
+| コマンド | すること |
+|---|---|
+| `docker compose exec app vendor/bin/php-cs-fixer fix` | コードの見た目をそろえる |
+| `docker compose exec app vendor/bin/phpstan analyse --memory-limit=1G` | まちがいを探す |
+| `cd my-frontend && npm test` | Vue の側の計算をテストする |
+| `cd my-frontend && npx cypress run` | ブラウザを自動で動かして確かめる(先に `npm run dev`) |
+
+### 教材とちがうところ
+
+- サーバーの入り口(SSH)は、ふだん自分の家からしか入れない。GitHub が届ける間だけ開けて、終わったら閉める
+- サーバーで失敗したら、続きをせずに止まるようにした
+
+### つまずいたところ
+
+Mac ではテストに合格したのに、GitHub では失敗した。画面の見た目のファイルが Mac にしかなかったから。テストではそのファイルを使わないようにしたら合格した。
