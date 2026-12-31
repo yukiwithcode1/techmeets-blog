@@ -11,7 +11,8 @@ class ProductService
     // 「商品の倉庫番をください」(DI)
     public function __construct(
         private ProductRepository $productRepository
-    ) {}
+    ) {
+    }
 
     // 商品を登録する段取り
     public function createProduct(array $data)

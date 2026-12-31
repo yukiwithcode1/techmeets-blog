@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
 
 class Post extends Model
@@ -11,13 +13,15 @@ class Post extends Model
     use HasFactory; // テストで仮の記事を作れるようにする
 
     // この記事を書いた人をたどる道
-    public function user()
+    /** @return BelongsTo<User, $this> */
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
     // この記事に付いたいいね
-    public function likes()
+    /** @return HasMany<Like, $this> */
+    public function likes(): HasMany
     {
         return $this->hasMany(Like::class);
     }

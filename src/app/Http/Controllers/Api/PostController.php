@@ -14,7 +14,8 @@ class PostController extends Controller
     public function __construct(
         private PostService $postService,
         private PostRepository $postRepository
-    ) {}
+    ) {
+    }
 
     // 記事の一覧を、渡す物リストどおりに渡す
     public function index()

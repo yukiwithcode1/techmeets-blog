@@ -13,7 +13,8 @@ class PostController extends Controller
     public function __construct(
         private PostRepository $postRepository,
         private PostService $postService
-    ) {}
+    ) {
+    }
 
     public function index(Request $request)
     {

@@ -11,7 +11,8 @@ class TaskService
     // 「タスクの倉庫番をください」(DI)
     public function __construct(
         private TaskRepository $taskRepository
-    ) {}
+    ) {
+    }
 
     // タスクを追加する段取り
     public function addTask(array $data)
