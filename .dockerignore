@@ -1,0 +1,36 @@
+# Git の記録
+.git
+.gitignore
+.github
+
+# Vue の画面は、この箱に入れない
+my-frontend
+
+# Mac にある部品(箱の中で新しく用意する)
+**/node_modules
+**/vendor
+
+# パスワードのファイル
+**/.env
+**/.env.*
+
+# テストと記録
+src/tests
+src/.phpunit.cache
+src/storage/logs/*
+src/storage/app/public/*
+src/bootstrap/cache/*.php
+
+# かざりのファイル(箱の中で作り直す)
+src/public/hot
+src/public/build
+src/public/storage
+
+# 道具の設定と説明書
+.vscode
+.idea
+.DS_Store
+**/.DS_Store
+README.md
+docs
+docker-compose.yml
