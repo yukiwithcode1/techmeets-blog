@@ -1,0 +1,20 @@
+config:
+  # 記録を受け取る入口
+  - source:
+      $type: forward
+      port: 24224
+
+  # 「時刻 | 箱の名前 | 記録」の形にそろえる
+  - filter:
+      $type: record_transformer
+      $tag: "**"
+      enable_ruby: true
+      record:
+        message: '${time.localtime("+09:00").strftime("%H:%M:%S")} | ${tag} | ${record["log"]}'
+
+  # 受け取った記録を、1つの画面に出す
+  - match:
+      $type: stdout
+      $tag: "**"
+      format:
+        $type: single_value
