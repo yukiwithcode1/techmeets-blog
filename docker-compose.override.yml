@@ -1,0 +1,29 @@
+# 記録(ログ)を Fluentd に送る設定
+x-collect-logs: &collect-logs
+  driver: fluentd
+  options:
+    fluentd-address: localhost:24224
+    fluentd-async: "true"
+    tag: "{{.Name}}"
+
+services:
+  nginx:
+    depends_on: [fluentd]
+    logging: *collect-logs
+
+  app:
+    depends_on: [fluentd]
+    environment:
+      LOG_STACK: single,stderr
+    logging: *collect-logs
+
+  # 記録を1か所に集める係(古い記録は自動で消える)
+  fluentd:
+    image: fluent/fluentd:v1.19-debian-1
+    environment: {FLUENTD_CONF: fluent.yaml}
+    ports: ["24224:24224"]
+    volumes: ["./docker/fluentd/fluent.yaml:/fluentd/etc/fluent.yaml:ro"]
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+    networks: [app-network]

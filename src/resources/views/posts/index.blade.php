@@ -1,7 +1,7 @@
 @extends('layouts.blog')
 
 @section('content')
-    <h1>記事一覧</h1>
+    <h1>🎍 記事一覧</h1>
 
     <p><a href="/posts/create" class="btn btn-success">記事を書く</a></p>
 

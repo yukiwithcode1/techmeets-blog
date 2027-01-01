@@ -428,3 +428,24 @@ https にしたら、ログイン画面のかざり(CSS)が消えた。CSS の�
 ### つまずいたところ
 
 Mac ではテストに合格したのに、GitHub では失敗した。画面の見た目のファイルが Mac にしかなかったから。テストではそのファイルを使わないようにしたら合格した。
+
+## Week 16:ブログを1つの箱にして届ける(Docker 応用)
+
+`main` に合体すると、GitHub が「チェック → テスト → 箱作り → 公開」の順で動く。サーバーは、できあがった箱を Docker Hub から受け取って動かすだけになった。
+
+- ブログの箱: `sureiyax8521/techmeets-blog`
+- 受付(Nginx)の箱: `sureiyax8521/techmeets-blog-web`
+
+### やったこと
+
+- 完成品だけを箱に入れて、軽くした
+- 箱の中のブログは、できることが少ないユーザー(`appuser`)で動かす
+- 弱点のある部品を Trivy で調べて、新しくした
+- 30秒ごとに、ブログが返事をするか確かめる
+- 受付とブログの記録を1か所に集めた。`docker compose logs -f fluentd` で見られる
+
+### 前の箱に戻すとき(サーバーの中で)
+
+`IMAGE_TAG=戻したい箱の番号 docker compose -f docker-compose.prod.yml up -d`
+
+番号は Docker Hub の Tags で見られる。
