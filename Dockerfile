@@ -18,7 +18,7 @@ FROM php:8.2-fpm-alpine
 WORKDIR /var/www/html
 
 # PHP からデータベースにつなぐ部品
-RUN apk add --no-cache tzdata \
+RUN apk upgrade --no-cache && apk add --no-cache tzdata \
     && docker-php-ext-install pdo pdo_mysql
 
 # 写真は10MBまで、時計は東京(開発用の箱と同じ)
