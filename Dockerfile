@@ -25,9 +25,15 @@ RUN apk add --no-cache tzdata \
 RUN printf "upload_max_filesize=10M\npost_max_size=10M\n" > /usr/local/etc/php/conf.d/uploads.ini \
     && cp /usr/share/zoneinfo/Asia/Tokyo /etc/localtime
 
+# ブログを動かす人(root ではない、できることが少ない人)
+RUN addgroup -g 1000 appuser && adduser -D -u 1000 -G appuser appuser
+
 COPY src/ .
 COPY --from=composer-builder /app/vendor ./vendor
 COPY --from=node-builder /app/public/build ./public/build
 
+# appuser が書きこめるのは、この2つの場所だけ
 RUN rm -f bootstrap/cache/*.php && php artisan package:discover \
-    && chown -R www-data:www-data storage bootstrap/cache
+    && chown -R appuser:appuser storage bootstrap/cache
+
+USER appuser
