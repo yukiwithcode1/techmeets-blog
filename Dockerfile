@@ -13,6 +13,11 @@ COPY src/resources ./resources
 COPY src/vite.config.js src/tailwind.config.js src/postcss.config.js ./
 RUN npm run build
 
+# 受付(Nginx)用の箱: 画面のかざりを入れる
+FROM nginx:alpine AS web
+COPY src/public /var/www/html/public
+COPY --from=node-builder /app/public/build /var/www/html/public/build
+
 # 段階3: 完成品だけを入れる箱
 FROM php:8.2-fpm-alpine
 WORKDIR /var/www/html
