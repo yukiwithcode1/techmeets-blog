@@ -18,7 +18,7 @@ FROM php:8.2-fpm-alpine
 WORKDIR /var/www/html
 
 # PHP からデータベースにつなぐ部品
-RUN apk upgrade --no-cache && apk add --no-cache tzdata \
+RUN apk upgrade --no-cache && apk add --no-cache tzdata fcgi \
     && docker-php-ext-install pdo pdo_mysql
 
 # 写真は10MBまで、時計は東京(開発用の箱と同じ)
@@ -36,4 +36,12 @@ COPY --from=node-builder /app/public/build ./public/build
 RUN rm -f bootstrap/cache/*.php && php artisan package:discover \
     && chown -R appuser:appuser storage bootstrap/cache
 
+# 「もしもし?」と聞かれたら返事をする
+RUN echo "ping.path = /ping" >> /usr/local/etc/php-fpm.d/zz-docker.conf
+
 USER appuser
+
+# 30秒ごとに「もしもし?」と聞く。3回返事がなければ「不健康」
+HEALTHCHECK --interval=30s --timeout=3s --retries=3 \
+  CMD SCRIPT_NAME=/ping SCRIPT_FILENAME=/ping REQUEST_METHOD=GET \
+      cgi-fcgi -bind -connect 127.0.0.1:9000 | grep -q pong || exit 1
