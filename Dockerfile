@@ -22,9 +22,12 @@ COPY --from=node-builder /app/public/build /var/www/html/public/build
 FROM php:8.2-fpm-alpine
 WORKDIR /var/www/html
 
-# PHP からデータベースにつなぐ部品
-RUN apk upgrade --no-cache && apk add --no-cache tzdata fcgi \
-    && docker-php-ext-install pdo pdo_mysql
+# PHP からデータベースにつなぐ部品と、写真を WebP に変える部品
+RUN apk upgrade --no-cache && apk add --no-cache tzdata fcgi libpng libjpeg-turbo libwebp \
+    && apk add --no-cache --virtual .gd-build libpng-dev libjpeg-turbo-dev libwebp-dev \
+    && docker-php-ext-configure gd --with-jpeg --with-webp \
+    && docker-php-ext-install pdo pdo_mysql gd exif \
+    && apk del .gd-build
 
 # 写真は10MBまで、時計は東京(開発用の箱と同じ)
 RUN printf "upload_max_filesize=10M\npost_max_size=10M\n" > /usr/local/etc/php/conf.d/uploads.ini \

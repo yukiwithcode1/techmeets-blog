@@ -6,6 +6,7 @@ use App\Repositories\PostRepository;
 use App\Services\PostService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 
 class PostController extends Controller
 {
@@ -43,8 +44,15 @@ class PostController extends Controller
             'image.uploaded' => '画像を受け取れませんでした。5MB までの画像を選んでください',
         ]);
         $validated['user_id'] = auth()->id();
-        $this->postService->createPost($validated, $request->file('image'));
-        return redirect('/posts');
+        $post = $this->postService->createPost($validated, $request->file('image'));
+        $redirect = redirect('/posts');
+        if (! $post->image_path) {
+            return $redirect;
+        }
+        // 写真が何 KB から何 KB になったかを、画面に出す
+        $before = number_format($request->file('image')->getSize() / 1024);
+        $after = number_format(Storage::size($post->image_path) / 1024);
+        return $redirect->with('success', "📷 写真の重さ:{$before} KB → {$after} KB");
     }
 
     public function show($id)

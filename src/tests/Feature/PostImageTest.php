@@ -22,6 +22,8 @@ class PostImageTest extends TestCase
             ->assertRedirect('/posts');
         $post = Post::firstOrFail();
         Storage::assertExists($post->image_path);
+        $this->assertStringEndsWith('.webp', $post->image_path);
+        $this->assertSame('image/webp', Storage::mimeType($post->image_path));
         $this->get('/posts/'.$post->id)->assertOk()->assertSee('<img', false);
 
         $this->post('/posts/'.$post->id.'/delete')->assertRedirect('/posts');
