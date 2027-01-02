@@ -22,10 +22,22 @@ class PostImageTest extends TestCase
             ->assertRedirect('/posts');
         $post = Post::firstOrFail();
         Storage::assertExists($post->image_path);
+        $this->assertStringEndsWith('.webp', $post->image_path);
+        $this->assertSame('image/webp', Storage::mimeType($post->image_path));
         $this->get('/posts/'.$post->id)->assertOk()->assertSee('<img', false);
 
         $this->post('/posts/'.$post->id.'/delete')->assertRedirect('/posts');
         Storage::assertMissing($post->image_path);
+    }
+
+    public function test_公開中のブログでは、CloudFrontの住所で写真を出す(): void
+    {
+        config(['filesystems.default' => 's3', 'filesystems.disks.s3.region' => 'ap-northeast-1', 'filesystems.disks.s3.bucket' => 'x', 'filesystems.disks.s3.url' => 'https://example.cloudfront.net']);
+        $post = Post::factory()->create();
+        $post->image_path = 'posts/a.webp';
+        $post->save();
+
+        $this->get('/posts')->assertOk()->assertSee('https://example.cloudfront.net/posts/a.webp');
     }
 
     public function test_画像なしでも書ける(): void

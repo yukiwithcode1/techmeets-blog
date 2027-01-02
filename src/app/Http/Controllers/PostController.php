@@ -6,6 +6,7 @@ use App\Repositories\PostRepository;
 use App\Services\PostService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 
 class PostController extends Controller
 {
@@ -21,9 +22,17 @@ class PostController extends Controller
         // さがす言葉と並び順を、住所(?q=…&sort=…)から受け取る
         $search = is_string($request->query("q")) ? trim($request->query("q")) : "";
         $sort = $request->query("sort") === "popular" ? "popular" : "new";
+        $category = is_string($request->query("category")) ? trim($request->query("category")) : "";
 
-        $posts = $this->postRepository->getAll($search, $sort);
-        return view("posts.index", ["posts" => $posts, "search" => $search, "sort" => $sort]);
+        $posts = $this->postRepository->getAll($search, $sort, $category);
+
+        // 人気の記事と、それを出すのにかかった時間(ミリ秒)。さがしている間は出さない
+        $showTop = $search === "" && $category === "" && $sort === "new";
+        $start = microtime(true);
+        $topPosts = $showTop ? $this->postRepository->getTopPosts() : [];
+        $topTime = round((microtime(true) - $start) * 1000, 1);
+
+        return view("posts.index", ["posts" => $posts, "search" => $search, "sort" => $sort, "category" => $category, "topPosts" => $topPosts, "topTime" => $topTime]);
     }
 
     public function create()
@@ -42,8 +51,15 @@ class PostController extends Controller
             'image.uploaded' => '画像を受け取れませんでした。5MB までの画像を選んでください',
         ]);
         $validated['user_id'] = auth()->id();
-        $this->postService->createPost($validated, $request->file('image'));
-        return redirect('/posts');
+        $post = $this->postService->createPost($validated, $request->file('image'));
+        $redirect = redirect('/posts');
+        if (! $post->image_path) {
+            return $redirect;
+        }
+        // 写真が何 KB から何 KB になったかを、画面に出す
+        $before = number_format($request->file('image')->getSize() / 1024);
+        $after = number_format(Storage::size($post->image_path) / 1024);
+        return $redirect->with('success', "📷 写真の重さ:{$before} KB → {$after} KB");
     }
 
     public function show($id)

@@ -6,7 +6,7 @@
         @include("posts.category")
     </p>
     @if ($post->image_path)
-        <p><img src="{{ $post->imageUrl() }}" alt="{{ $post->title }}" class="img-fluid rounded" style="max-height: 480px"></p>
+        <p><img src="{{ $post->imageUrl() }}" alt="{{ $post->title }}" class="img-fluid rounded" fetchpriority="high" style="max-height: 480px"></p>
     @endif
     <p>{{ $post->content }}</p>
 

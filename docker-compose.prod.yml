@@ -8,6 +8,7 @@ services:
       APP_ENV: production
       APP_DEBUG: "false"
       LOG_CHANNEL: stderr
+      AWS_URL: https://d3laba5b7nlhnc.cloudfront.net
       VIEW_COMPILED_PATH: /tmp
     volumes:
       - storage:/var/www/html/storage

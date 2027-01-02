@@ -26,6 +26,13 @@ class Post extends Model
         return $this->hasMany(Like::class);
     }
 
+    // この記事に付いたコメント
+    /** @return HasMany<Comment, $this> */
+    public function comments(): HasMany
+    {
+        return $this->hasMany(Comment::class);
+    }
+
     // この人は、もういいねを押したか
     public function isLikedBy(?User $user): bool
     {
@@ -45,11 +52,15 @@ class Post extends Model
         return $colors[crc32($this->category) % count($colors)];
     }
 
-    // 画像を見るための、30分だけ使える住所(画像がなければ null)
+    // 画像を見るための住所(画像がなければ null)
+    // 公開中のブログは CloudFront の住所、Mac の中は30分だけ使える住所
     public function imageUrl(): ?string
     {
         if (! $this->image_path) {
             return null;
+        }
+        if (config('filesystems.default') === 's3' && config('filesystems.disks.s3.url')) {
+            return Storage::url($this->image_path);
         }
         return Storage::temporaryUrl($this->image_path, now()->addMinutes(30));
     }
