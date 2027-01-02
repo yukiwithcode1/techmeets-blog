@@ -43,6 +43,12 @@ class PostRepository
         });
     }
 
+    // 取っておいた「人気の記事」の答えを消す(次に見る人のときに、しらべ直す)
+    public function forgetTopPosts(): void
+    {
+        Cache::forget("top_posts");
+    }
+
     // IDで1件(なければ404)
     public function findById(int $id)
     {

@@ -33,6 +33,7 @@ class PostService
             $data['image_path'] = $path;
         }
         $post = $this->postRepository->create($data);
+        $this->postRepository->forgetTopPosts();
         Log::info('記事を投稿しました', ['post_id' => $post->id]);
         return $post;
     }
@@ -41,6 +42,7 @@ class PostService
     public function updatePost(Post $post, array $data)
     {
         $post = $this->postRepository->update($post, $data);
+        $this->postRepository->forgetTopPosts();
         Log::info('記事を更新しました', ['post_id' => $post->id]);
         return $post;
     }
@@ -51,6 +53,7 @@ class PostService
         $postId = $post->id;
         $imagePath = $post->image_path;
         $this->postRepository->delete($post);
+        $this->postRepository->forgetTopPosts();
         // 記事を消したら、画像も消す
         if ($imagePath) {
             Storage::delete($imagePath);
