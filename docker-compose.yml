@@ -59,6 +59,14 @@ services:
     networks:
       - app-network
 
+  # Redis（キャッシュを置く、とても速いメモ帳）
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    networks:
+      - app-network
+
 # 永続化ボリューム
 volumes:
   db-data:
