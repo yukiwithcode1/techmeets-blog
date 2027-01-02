@@ -10,7 +10,7 @@ class PostRepository
     // 一覧用:さがして、並べて、10件ずつページ分け
     public function getAll(string $search = "", string $sort = "new")
     {
-        $query = Post::with("user")->withCount("likes");
+        $query = Post::with("user")->withCount(["likes", "comments"]);
 
         // タイトルか本文に、その言葉が入っている記事
         if ($search !== "") {

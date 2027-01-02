@@ -11,8 +11,10 @@
         <thead>
             <tr>
                 <th>タイトル</th>
+                <th>書いた人</th>
                 <th>カテゴリー</th>
                 <th>いいね</th>
+                <th>コメント</th>
                 <th>投稿日</th>
             </tr>
         </thead>
@@ -20,8 +22,10 @@
             @foreach ($posts as $post)
                 <tr>
                     <td><a href="/posts/{{ $post->id }}">{{ $post->title }}</a></td>
+                    <td>{{ $post->user?->name ?? "名前なし" }}</td>
                     <td>@include("posts.category")</td>
                     <td class="text-danger">♥ {{ $post->likes_count }}</td>
+                    <td>💬 {{ $post->comments_count }}</td>
                     <td>{{ $post->created_at }}</td>
                 </tr>
             @endforeach

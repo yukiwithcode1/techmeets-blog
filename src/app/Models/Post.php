@@ -26,6 +26,13 @@ class Post extends Model
         return $this->hasMany(Like::class);
     }
 
+    // この記事に付いたコメント
+    /** @return HasMany<Comment, $this> */
+    public function comments(): HasMany
+    {
+        return $this->hasMany(Comment::class);
+    }
+
     // この人は、もういいねを押したか
     public function isLikedBy(?User $user): bool
     {
