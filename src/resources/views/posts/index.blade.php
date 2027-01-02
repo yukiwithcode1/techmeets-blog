@@ -11,6 +11,7 @@
     <table class="table">
         <thead>
             <tr>
+                <th>写真</th>
                 <th>タイトル</th>
                 <th>書いた人</th>
                 <th>カテゴリー</th>
@@ -22,6 +23,7 @@
         <tbody>
             @foreach ($posts as $post)
                 <tr>
+                    <td>@include("posts.thumbnail")</td>
                     <td><a href="/posts/{{ $post->id }}">{{ $post->title }}</a></td>
                     <td>{{ $post->user?->name ?? "名前なし" }}</td>
                     <td>@include("posts.category")</td>
