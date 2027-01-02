@@ -21,9 +21,10 @@ class PostController extends Controller
         // さがす言葉と並び順を、住所(?q=…&sort=…)から受け取る
         $search = is_string($request->query("q")) ? trim($request->query("q")) : "";
         $sort = $request->query("sort") === "popular" ? "popular" : "new";
+        $category = is_string($request->query("category")) ? trim($request->query("category")) : "";
 
-        $posts = $this->postRepository->getAll($search, $sort);
-        return view("posts.index", ["posts" => $posts, "search" => $search, "sort" => $sort]);
+        $posts = $this->postRepository->getAll($search, $sort, $category);
+        return view("posts.index", ["posts" => $posts, "search" => $search, "sort" => $sort, "category" => $category]);
     }
 
     public function create()

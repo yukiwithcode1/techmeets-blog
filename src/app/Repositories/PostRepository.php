@@ -8,9 +8,14 @@ use App\Models\Post;
 class PostRepository
 {
     // 一覧用:さがして、並べて、10件ずつページ分け
-    public function getAll(string $search = "", string $sort = "new")
+    public function getAll(string $search = "", string $sort = "new", string $category = "")
     {
         $query = Post::with("user")->withCount(["likes", "comments"]);
+
+        // 押したカテゴリーの記事だけ
+        if ($category !== "") {
+            $query->where("category", $category);
+        }
 
         // タイトルか本文に、その言葉が入っている記事
         if ($search !== "") {
