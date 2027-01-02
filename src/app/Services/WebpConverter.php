@@ -18,7 +18,8 @@ class WebpConverter
             return null;
         }
         ini_set('memory_limit', '256M');
-        $image = imagecreatefromstring((string) file_get_contents($path));
+        // 写真の中の「色のメモ」が少し変でも、止まらずに進む
+        $image = @imagecreatefromstring((string) file_get_contents($path));
         if (! $image) {
             return null;
         }
