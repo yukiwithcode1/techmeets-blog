@@ -5,6 +5,7 @@
 
     <p><a href="/posts/create" class="btn btn-success">記事を書く</a></p>
 
+    @includeWhen($topPosts !== [], "posts.top")
     @include("posts.search")
     @include("posts.category-filter")
 

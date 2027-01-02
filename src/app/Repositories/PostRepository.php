@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Models\Comment;
 use App\Models\Post;
+use Illuminate\Support\Facades\Cache;
 
 class PostRepository
 {
@@ -31,6 +32,15 @@ class PostRepository
         }
 
         return $query->latest("id")->paginate(10)->withQueryString();
+    }
+
+    // 人気の記事5件:一度しらべたら、答えを1時間取っておく(キャッシュ)
+    public function getTopPosts(): array
+    {
+        return Cache::remember("top_posts", now()->addHour(), function () {
+            return Post::withCount("likes")->orderByDesc("likes_count")->latest("id")->limit(5)->get()
+                ->map(fn (Post $post) => $post->only(["id", "title", "likes_count"]))->all();
+        });
     }
 
     // IDで1件(なければ404)

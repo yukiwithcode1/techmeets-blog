@@ -16,6 +16,7 @@ class PostListQueryTest extends TestCase
     public function test_query_count_does_not_grow_with_posts(): void
     {
         $this->makePosts(2);
+        $this->get('/posts'); // 人気の記事を、先にキャッシュに入れておく
         $few = $this->countQueries();
 
         $this->makePosts(7);

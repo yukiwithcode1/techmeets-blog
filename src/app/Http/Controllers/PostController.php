@@ -25,7 +25,14 @@ class PostController extends Controller
         $category = is_string($request->query("category")) ? trim($request->query("category")) : "";
 
         $posts = $this->postRepository->getAll($search, $sort, $category);
-        return view("posts.index", ["posts" => $posts, "search" => $search, "sort" => $sort, "category" => $category]);
+
+        // 人気の記事と、それを出すのにかかった時間(ミリ秒)。さがしている間は出さない
+        $showTop = $search === "" && $category === "" && $sort === "new";
+        $start = microtime(true);
+        $topPosts = $showTop ? $this->postRepository->getTopPosts() : [];
+        $topTime = round((microtime(true) - $start) * 1000, 1);
+
+        return view("posts.index", ["posts" => $posts, "search" => $search, "sort" => $sort, "category" => $category, "topPosts" => $topPosts, "topTime" => $topTime]);
     }
 
     public function create()
